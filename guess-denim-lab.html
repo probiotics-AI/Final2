@@ -1,0 +1,1415 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GUESS DENIM LAB</title>
+  <style>
+    :root {
+      --ink: #24152d;
+      --night: #241337;
+      --violet: #6e2b8f;
+      --plum: #3a174f;
+      --gold: #ffbf3f;
+      --cream: #fff7dc;
+      --mint: #86e6cf;
+      --blue: #1c87c9;
+      --denim: #2d6ea6;
+      --red: #ff5f63;
+      --white: #fff;
+      --line: #2c1836;
+      --soft: rgba(255, 255, 255, 0.72);
+      --shadow: 0 18px 38px rgba(29, 13, 45, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+
+    html,
+    body {
+      margin: 0;
+      width: 100%;
+      min-height: 100%;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--ink);
+      background: #180c23;
+      overflow: hidden;
+    }
+
+    button {
+      font: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .screen {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      opacity: 0;
+      transform: scale(0.99);
+      pointer-events: none;
+      transition: opacity 320ms ease, transform 320ms ease;
+    }
+
+    .screen.active {
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: auto;
+    }
+
+    .phone {
+      position: relative;
+      width: min(430px, 100%);
+      height: min(820px, calc(100vh - 18px));
+      min-height: 640px;
+      overflow: hidden;
+      border: 6px solid #160d20;
+      border-radius: 30px;
+      background: #f6efd4;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+    }
+
+    .start-phone {
+      background:
+        radial-gradient(circle at 22% 17%, rgba(255, 255, 255, 0.12) 0 34px, transparent 36px),
+        radial-gradient(circle at 80% 10%, rgba(255, 255, 255, 0.1) 0 48px, transparent 50px),
+        linear-gradient(180deg, #201233 0 17%, #48205f 18% 36%, #e4ddb9 37% 55%, #6b8f5f 56% 73%, #1d352e 74% 100%);
+    }
+
+    .forest-back {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    .moon {
+      position: absolute;
+      right: 40px;
+      top: 42px;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: #fff5b8;
+      box-shadow: 0 0 28px #fff0a3;
+    }
+
+    .castle {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      top: 72px;
+      height: 78px;
+      opacity: 0.88;
+    }
+
+    .tower {
+      position: absolute;
+      bottom: 0;
+      width: 38px;
+      height: 68px;
+      border-radius: 12px 12px 0 0;
+      background: #12091c;
+      box-shadow: 0 0 0 3px rgba(255,255,255,0.08);
+    }
+
+    .tower::before {
+      content: "";
+      position: absolute;
+      left: -5px;
+      top: -18px;
+      border-left: 24px solid transparent;
+      border-right: 24px solid transparent;
+      border-bottom: 23px solid #12091c;
+    }
+
+    .tower:nth-child(1) { left: 18px; height: 62px; }
+    .tower:nth-child(2) { left: 64px; height: 86px; }
+    .tower:nth-child(3) { right: 68px; height: 72px; }
+    .tower:nth-child(4) { right: 20px; height: 92px; }
+
+    .start-logo {
+      position: absolute;
+      left: 22px;
+      right: 22px;
+      top: 82px;
+      text-align: center;
+      z-index: 4;
+    }
+
+    .ribbon {
+      display: inline-block;
+      min-width: 200px;
+      padding: 10px 22px 12px;
+      border: 4px solid var(--line);
+      border-radius: 22px 22px 18px 18px;
+      background: linear-gradient(180deg, #ffcd5b, #ef7a31);
+      color: #70210e;
+      font-size: 26px;
+      font-weight: 900;
+      text-shadow: 0 2px #ffd98a;
+      box-shadow: 0 7px 0 rgba(0, 0, 0, 0.24);
+    }
+
+    .logo-board {
+      margin-top: -2px;
+      padding: 18px 12px 17px;
+      border: 5px solid var(--line);
+      border-radius: 28px;
+      background: linear-gradient(180deg, #9045ae, #5a2573);
+      color: var(--white);
+      font-size: clamp(42px, 12vw, 62px);
+      line-height: 0.9;
+      font-weight: 900;
+      letter-spacing: 0;
+      text-shadow:
+        0 4px 0 #2a1138,
+        0 0 14px rgba(255, 255, 255, 0.45);
+      box-shadow: 0 12px 0 rgba(0, 0, 0, 0.28);
+    }
+
+    .logo-sub {
+      margin-top: 8px;
+      color: #fff7d7;
+      font-size: 15px;
+      font-weight: 900;
+      text-shadow: 0 2px 0 #2a1138;
+    }
+
+    .hero-party {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 82px;
+      height: 330px;
+      z-index: 3;
+    }
+
+    .glow {
+      position: absolute;
+      left: 50%;
+      top: 86px;
+      width: 128px;
+      height: 128px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 193, 65, 0.9), rgba(255, 193, 65, 0.1) 60%, transparent 70%);
+      filter: blur(1px);
+    }
+
+    .poster-character {
+      position: absolute;
+      bottom: 18px;
+      width: 116px;
+      height: 166px;
+      animation: floaty 3s ease-in-out infinite;
+    }
+
+    .poster-character.main {
+      left: 50%;
+      width: 142px;
+      height: 206px;
+      transform: translateX(-50%);
+      animation-delay: -0.4s;
+      z-index: 4;
+    }
+
+    .poster-character.left {
+      left: 33px;
+      bottom: 28px;
+      transform: scale(0.88);
+      z-index: 3;
+    }
+
+    .poster-character.right {
+      right: 28px;
+      bottom: 34px;
+      transform: scale(0.84);
+      z-index: 3;
+    }
+
+    .char-head {
+      position: absolute;
+      left: 50%;
+      top: 34px;
+      width: 62px;
+      height: 58px;
+      transform: translateX(-50%);
+      border: 4px solid var(--line);
+      border-radius: 50%;
+      background: #ffd4b6;
+      z-index: 4;
+    }
+
+    .char-head::before {
+      content: "";
+      position: absolute;
+      left: 16px;
+      top: 26px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #008ad1;
+      box-shadow: 22px 0 0 #008ad1;
+    }
+
+    .char-head::after {
+      content: "";
+      position: absolute;
+      left: 25px;
+      top: 40px;
+      width: 13px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ff676a;
+    }
+
+    .main .char-hair {
+      position: absolute;
+      left: 26px;
+      top: 18px;
+      width: 78px;
+      height: 54px;
+      border: 4px solid var(--line);
+      border-bottom: 0;
+      border-radius: 40px 40px 18px 18px;
+      background: #ffd45f;
+      z-index: 5;
+    }
+
+    .main .char-cape {
+      position: absolute;
+      left: 8px;
+      top: 46px;
+      width: 126px;
+      height: 128px;
+      clip-path: polygon(50% 0, 96% 25%, 80% 100%, 50% 78%, 18% 100%, 4% 25%);
+      border-radius: 28px;
+      background: var(--red);
+      z-index: 1;
+    }
+
+    .main .char-body {
+      position: absolute;
+      left: 42px;
+      top: 93px;
+      width: 60px;
+      height: 72px;
+      border: 4px solid var(--line);
+      border-radius: 20px 20px 28px 28px;
+      background: var(--white);
+      z-index: 3;
+    }
+
+    .wand {
+      position: absolute;
+      left: 66px;
+      top: -2px;
+      width: 13px;
+      height: 126px;
+      border: 4px solid var(--line);
+      border-radius: 999px;
+      background: #fff7dd;
+      transform: rotate(-8deg);
+      z-index: 6;
+    }
+
+    .wand::before {
+      content: "";
+      position: absolute;
+      left: -18px;
+      top: -29px;
+      width: 42px;
+      height: 42px;
+      border: 4px solid var(--line);
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff5a5 0 35%, #ff8a36 36% 100%);
+      box-shadow: 0 0 18px #ffd05c;
+    }
+
+    .side-body {
+      position: absolute;
+      left: 31px;
+      top: 86px;
+      width: 56px;
+      height: 64px;
+      border: 4px solid var(--line);
+      border-radius: 18px 18px 24px 24px;
+      background: var(--white);
+    }
+
+    .left .char-head,
+    .right .char-head {
+      width: 54px;
+      height: 51px;
+    }
+
+    .left .hat {
+      position: absolute;
+      left: 28px;
+      top: 14px;
+      width: 62px;
+      height: 42px;
+      border: 4px solid var(--line);
+      border-radius: 22px 22px 8px 8px;
+      background: #4cc9ed;
+      z-index: 6;
+    }
+
+    .left .hat::before {
+      content: "";
+      position: absolute;
+      left: 7px;
+      top: -11px;
+      width: 11px;
+      height: 14px;
+      border-radius: 8px;
+      background: #4cc9ed;
+      box-shadow: 15px -3px 0 #4cc9ed, 31px 0 0 #4cc9ed;
+    }
+
+    .right .hood {
+      position: absolute;
+      left: 26px;
+      top: 14px;
+      width: 66px;
+      height: 62px;
+      border: 4px solid var(--line);
+      border-radius: 22px 22px 18px 18px;
+      background: var(--white);
+      z-index: 3;
+    }
+
+    .right .hood::before,
+    .right .hood::after {
+      content: "";
+      position: absolute;
+      top: -16px;
+      width: 22px;
+      height: 30px;
+      border: 4px solid var(--line);
+      background: var(--white);
+      clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    }
+
+    .right .hood::before { left: 2px; transform: rotate(-22deg); }
+    .right .hood::after { right: 2px; transform: rotate(22deg); }
+
+    .start-button {
+      position: absolute;
+      left: 50%;
+      bottom: 28px;
+      z-index: 5;
+      transform: translateX(-50%);
+      width: 210px;
+      height: 58px;
+      border: 4px solid var(--line);
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ffdf67, #ff8a35);
+      color: #5b230a;
+      font-size: 22px;
+      font-weight: 900;
+      box-shadow: 0 8px 0 rgba(0, 0, 0, 0.24);
+      cursor: pointer;
+    }
+
+    .start-button:active {
+      transform: translate(-50%, 5px);
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.24);
+    }
+
+    .game-phone {
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, #241337 0 22%, #f5e8be 22% 100%);
+    }
+
+    .game-top {
+      position: relative;
+      padding: 13px 12px 8px;
+      color: var(--white);
+      background:
+        radial-gradient(circle at 12% 22%, rgba(255,255,255,0.12) 0 23px, transparent 24px),
+        linear-gradient(180deg, #2f1747, #241337);
+    }
+
+    .mini-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .mini-title strong {
+      font-size: 20px;
+      text-shadow: 0 2px 0 #13091f;
+    }
+
+    .level-badge {
+      padding: 6px 10px;
+      border: 3px solid #160d20;
+      border-radius: 999px;
+      background: var(--gold);
+      color: #5b230a;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .stat {
+      min-width: 0;
+      padding: 8px;
+      border: 3px solid #160d20;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--ink);
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.18);
+    }
+
+    .stat span {
+      display: block;
+      color: #745f7d;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .stat strong {
+      display: block;
+      margin-top: 3px;
+      font-size: 15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .shop-area {
+      position: relative;
+      flex: 1;
+      min-height: 304px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 18% 24%, rgba(255,255,255,0.65) 0 21px, transparent 22px),
+        radial-gradient(circle at 84% 16%, rgba(255,255,255,0.58) 0 28px, transparent 29px),
+        linear-gradient(180deg, #b4e6df 0 52%, #73a36f 53% 100%);
+    }
+
+    .trees {
+      position: absolute;
+      left: -10px;
+      right: -10px;
+      bottom: 50px;
+      height: 116px;
+      opacity: 0.86;
+    }
+
+    .tree {
+      position: absolute;
+      bottom: 0;
+      width: 68px;
+      height: 116px;
+      background: #244d3d;
+      clip-path: polygon(50% 0, 100% 72%, 72% 72%, 100% 100%, 0 100%, 28% 72%, 0 72%);
+    }
+
+    .tree:nth-child(1) { left: 0; transform: scale(0.8); }
+    .tree:nth-child(2) { left: 58px; transform: scale(1.05); }
+    .tree:nth-child(3) { right: 54px; transform: scale(0.92); }
+    .tree:nth-child(4) { right: 0; transform: scale(1.1); }
+
+    .magic-shop {
+      position: absolute;
+      left: 50%;
+      bottom: 28px;
+      width: 258px;
+      height: 218px;
+      transform: translateX(-50%);
+      z-index: 2;
+    }
+
+    .shop-glow {
+      position: absolute;
+      left: 50%;
+      bottom: 12px;
+      width: 248px;
+      height: 46px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: rgba(255, 222, 98, 0.45);
+      filter: blur(4px);
+    }
+
+    .shop-roof {
+      position: absolute;
+      left: 24px;
+      top: 12px;
+      width: 210px;
+      height: 78px;
+      border: 4px solid var(--line);
+      border-radius: 32px 32px 12px 12px;
+      background: repeating-linear-gradient(90deg, #ff5f63 0 30px, #fff7dc 30px 60px);
+      box-shadow: 0 8px 0 rgba(0, 0, 0, 0.18);
+    }
+
+    .shop-sign {
+      position: absolute;
+      left: 50%;
+      top: -4px;
+      width: 174px;
+      height: 44px;
+      transform: translateX(-50%);
+      border: 4px solid var(--line);
+      border-radius: 18px;
+      background: linear-gradient(180deg, var(--gold), #f08b35);
+      color: #622813;
+      text-align: center;
+      line-height: 36px;
+      font-size: 18px;
+      font-weight: 900;
+      z-index: 4;
+    }
+
+    .shop-wall {
+      position: absolute;
+      left: 36px;
+      right: 36px;
+      bottom: 18px;
+      height: 140px;
+      border: 4px solid var(--line);
+      border-radius: 22px;
+      background: #fff8e8;
+      box-shadow: 0 9px 0 rgba(0, 0, 0, 0.16);
+    }
+
+    .shop-window {
+      position: absolute;
+      top: 48px;
+      width: 56px;
+      height: 58px;
+      border: 4px solid var(--line);
+      border-radius: 15px;
+      background: #b9f2ff;
+    }
+
+    .shop-window.left { left: 15px; }
+    .shop-window.right { right: 15px; }
+
+    .shop-window::before {
+      content: "";
+      position: absolute;
+      left: 10px;
+      top: 10px;
+      width: 13px;
+      height: 32px;
+      border-radius: 7px;
+      background: var(--denim);
+      box-shadow: 17px 4px 0 #80bde8;
+    }
+
+    .shop-door {
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      width: 62px;
+      height: 88px;
+      transform: translateX(-50%);
+      border: 4px solid var(--line);
+      border-bottom: 0;
+      border-radius: 18px 18px 0 0;
+      background: linear-gradient(180deg, #6e2b8f, #3a174f);
+    }
+
+    .shop-door::before {
+      content: "";
+      position: absolute;
+      right: 9px;
+      top: 44px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--gold);
+    }
+
+    .staff-card {
+      position: absolute;
+      bottom: 32px;
+      width: 70px;
+      height: 96px;
+      z-index: 5;
+      animation: floaty 3.3s ease-in-out infinite;
+    }
+
+    .staff-card.hyunjin { left: 42px; }
+    .staff-card.suji { right: 40px; animation-delay: -1.1s; }
+
+    .name-tag {
+      position: absolute;
+      left: 50%;
+      top: -18px;
+      transform: translateX(-50%);
+      padding: 3px 9px;
+      border: 3px solid var(--line);
+      border-radius: 999px;
+      background: var(--white);
+      color: var(--plum);
+      font-size: 12px;
+      font-weight: 900;
+      z-index: 8;
+    }
+
+    .staff-face {
+      position: absolute;
+      left: 18px;
+      top: 18px;
+      width: 34px;
+      height: 38px;
+      border: 3px solid var(--line);
+      border-radius: 17px 17px 15px 15px;
+      background: #ffd4b6;
+      z-index: 4;
+    }
+
+    .staff-face::before {
+      content: "";
+      position: absolute;
+      left: 8px;
+      top: 17px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--line);
+      box-shadow: 12px 0 0 var(--line);
+    }
+
+    .staff-face::after {
+      content: "";
+      position: absolute;
+      left: 13px;
+      top: 28px;
+      width: 9px;
+      height: 3px;
+      border-radius: 999px;
+      background: #dd5360;
+    }
+
+    .staff-hair {
+      position: absolute;
+      z-index: 5;
+    }
+
+    .hyunjin .staff-hair {
+      left: 12px;
+      top: 6px;
+      width: 46px;
+      height: 30px;
+      border: 3px solid var(--line);
+      border-bottom: 0;
+      border-radius: 23px 23px 9px 9px;
+      background: #8b563d;
+    }
+
+    .hyunjin .staff-hair::after {
+      content: "";
+      position: absolute;
+      left: 7px;
+      top: 17px;
+      width: 8px;
+      height: 19px;
+      border-radius: 999px;
+      background: #8b563d;
+      box-shadow: 12px -4px 0 #8b563d, 25px -1px 0 #8b563d;
+    }
+
+    .suji .staff-hair {
+      left: 7px;
+      top: 3px;
+      width: 56px;
+      height: 70px;
+      border: 3px solid var(--line);
+      border-radius: 28px 28px 22px 22px;
+      background:
+        radial-gradient(circle at 15px 51px, #1b202a 0 7px, transparent 8px),
+        radial-gradient(circle at 42px 54px, #1b202a 0 8px, transparent 9px),
+        #111722;
+      z-index: 2;
+    }
+
+    .staff-body {
+      position: absolute;
+      left: 13px;
+      top: 55px;
+      width: 44px;
+      height: 38px;
+      border: 3px solid var(--line);
+      border-radius: 15px 15px 12px 12px;
+      background: #75aee0;
+      z-index: 3;
+    }
+
+    .suji .staff-body {
+      background: linear-gradient(90deg, #2d6ea6 0 15px, #e5f7ff 15px 29px, #2d6ea6 29px 100%);
+    }
+
+    .staff-arm {
+      position: absolute;
+      top: 60px;
+      width: 13px;
+      height: 37px;
+      border: 3px solid var(--line);
+      border-radius: 999px;
+      background: #ffd4b6;
+      z-index: 2;
+    }
+
+    .staff-arm.left { left: 5px; transform: rotate(16deg); }
+    .staff-arm.right { right: 5px; transform: rotate(-16deg); }
+    .hyunjin .staff-arm.left { top: 35px; transform: rotate(-54deg); background: #75aee0; }
+    .hyunjin .staff-arm.right { top: 35px; transform: rotate(54deg); background: #75aee0; }
+
+    .customer {
+      position: absolute;
+      bottom: 38px;
+      width: 38px;
+      height: 48px;
+      border: 3px solid var(--line);
+      border-radius: 18px 18px 13px 13px;
+      background: linear-gradient(180deg, #ffd4b6 0 34%, #58c8ee 35% 100%);
+      z-index: 6;
+      transition: left 500ms ease, opacity 400ms ease;
+    }
+
+    .customer::before {
+      content: "";
+      position: absolute;
+      left: 8px;
+      top: -16px;
+      width: 18px;
+      height: 18px;
+      border: 3px solid var(--line);
+      border-radius: 50%;
+      background: #ffd4b6;
+    }
+
+    .customer.sold::after {
+      content: "+₩";
+      position: absolute;
+      left: -4px;
+      top: -40px;
+      color: #fff4b0;
+      font-size: 18px;
+      font-weight: 900;
+      text-shadow: 0 2px 0 var(--line);
+      animation: moneyPop 800ms ease forwards;
+    }
+
+    .panels {
+      height: 284px;
+      padding: 10px;
+      background: #fff2c7;
+      border-top: 4px solid var(--line);
+    }
+
+    .quick-events {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+
+    .event-button,
+    .product-button,
+    .price-button,
+    .reset-button {
+      border: 3px solid var(--line);
+      border-radius: 14px;
+      background: var(--white);
+      color: var(--ink);
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 5px 0 rgba(35, 18, 45, 0.18);
+    }
+
+    .event-button {
+      min-height: 48px;
+      padding: 5px;
+      color: var(--white);
+      font-size: 12px;
+    }
+
+    .event-button:nth-child(1) { background: linear-gradient(180deg, #ff8a6a, #e14755); }
+    .event-button:nth-child(2) { background: linear-gradient(180deg, #4ac5f2, #2479c7); }
+    .event-button:nth-child(3) { background: linear-gradient(180deg, #a45ad0, #67308f); }
+
+    .event-button:disabled {
+      filter: grayscale(0.75);
+      opacity: 0.58;
+      cursor: default;
+    }
+
+    .panel-box {
+      height: 166px;
+      border: 3px solid var(--line);
+      border-radius: 18px;
+      background: rgba(255,255,255,0.72);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      color: var(--white);
+      background: linear-gradient(180deg, #6e2b8f, #42185c);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .trend {
+      color: #fff5a9;
+    }
+
+    .products {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 9px;
+    }
+
+    .product-card {
+      min-width: 0;
+      padding: 8px 6px;
+      border: 3px solid var(--line);
+      border-radius: 15px;
+      background: #fffef7;
+      text-align: center;
+    }
+
+    .product-icon {
+      width: 42px;
+      height: 34px;
+      margin: 0 auto 5px;
+      border: 3px solid var(--line);
+      border-radius: 10px 10px 14px 14px;
+      background: var(--denim);
+    }
+
+    .product-card:nth-child(2) .product-icon {
+      background: #fefefe;
+    }
+
+    .product-card:nth-child(3) .product-icon {
+      height: 40px;
+      background: #64a8db;
+    }
+
+    .product-card strong {
+      display: block;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .product-card span {
+      display: block;
+      margin: 3px 0 6px;
+      color: #6f5b78;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .product-button {
+      width: 100%;
+      min-height: 30px;
+      font-size: 11px;
+      background: linear-gradient(180deg, #ffdf67, #ffad42);
+    }
+
+    .price-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      padding: 0 9px 9px;
+    }
+
+    .price-button {
+      height: 34px;
+      font-size: 12px;
+      background: #fff;
+    }
+
+    .price-button.active {
+      background: linear-gradient(180deg, #87efd6, #42c9b3);
+    }
+
+    .bottom-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+      height: 58px;
+      border-top: 4px solid var(--line);
+      background: var(--white);
+    }
+
+    .tab {
+      border: 0;
+      background: transparent;
+      color: #75647b;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .tab.active {
+      color: var(--violet);
+    }
+
+    .toast {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 356px;
+      z-index: 20;
+      padding: 12px 14px;
+      border: 3px solid var(--line);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--plum);
+      font-size: 13px;
+      font-weight: 900;
+      box-shadow: 0 7px 0 rgba(35, 18, 45, 0.16);
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 220ms ease, transform 220ms ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reset-button {
+      position: absolute;
+      right: 10px;
+      bottom: 352px;
+      z-index: 21;
+      padding: 6px 9px;
+      background: #fff;
+      color: #7b477c;
+      font-size: 11px;
+    }
+
+    @keyframes floaty {
+      0%, 100% { translate: 0 0; }
+      50% { translate: 0 -8px; }
+    }
+
+    @keyframes moneyPop {
+      from { opacity: 1; transform: translateY(0) scale(0.9); }
+      to { opacity: 0; transform: translateY(-30px) scale(1.25); }
+    }
+
+    @media (max-height: 720px) {
+      .phone { height: calc(100vh - 10px); min-height: 610px; }
+      .hero-party { bottom: 66px; transform: scale(0.9); transform-origin: bottom center; }
+      .start-logo { top: 70px; }
+      .shop-area { min-height: 270px; }
+      .panels { height: 266px; }
+      .panel-box { height: 150px; }
+      .toast,
+      .reset-button { bottom: 334px; }
+    }
+  </style>
+</head>
+<body>
+  <main id="startScreen" class="screen active">
+    <section class="phone start-phone" aria-label="GUESS DENIM LAB 시작 화면">
+      <div class="forest-back" aria-hidden="true">
+        <div class="moon"></div>
+        <div class="castle">
+          <div class="tower"></div>
+          <div class="tower"></div>
+          <div class="tower"></div>
+          <div class="tower"></div>
+        </div>
+      </div>
+
+      <div class="start-logo">
+        <div class="ribbon">구해줘!</div>
+        <div class="logo-board">데님의 숲</div>
+        <div class="logo-sub">GUESS DENIM LAB</div>
+      </div>
+
+      <div class="hero-party" aria-hidden="true">
+        <div class="glow"></div>
+        <div class="poster-character left">
+          <div class="hat"></div>
+          <div class="char-head"></div>
+          <div class="side-body"></div>
+        </div>
+        <div class="poster-character main">
+          <div class="char-cape"></div>
+          <div class="char-hair"></div>
+          <div class="char-head"></div>
+          <div class="char-body"></div>
+          <div class="wand"></div>
+        </div>
+        <div class="poster-character right">
+          <div class="hood"></div>
+          <div class="char-head"></div>
+          <div class="side-body"></div>
+        </div>
+      </div>
+
+      <button class="start-button" id="startButton" type="button">게임 시작</button>
+    </section>
+  </main>
+
+  <main id="gameScreen" class="screen">
+    <section class="phone game-phone" aria-label="GUESS DENIM LAB 게임 화면">
+      <header class="game-top">
+        <div class="mini-title">
+          <strong>데님의 숲</strong>
+          <div class="level-badge" id="levelBadge">동네 편집샵 Lv.1</div>
+        </div>
+        <div class="stats">
+          <div class="stat"><span>돈</span><strong id="moneyText">₩0</strong></div>
+          <div class="stat"><span>재고</span><strong id="stockText">0</strong></div>
+          <div class="stat"><span>팬</span><strong id="fansText">0</strong></div>
+        </div>
+      </header>
+
+      <section class="shop-area" aria-label="마법 데님샵">
+        <div class="trees" aria-hidden="true">
+          <div class="tree"></div>
+          <div class="tree"></div>
+          <div class="tree"></div>
+          <div class="tree"></div>
+        </div>
+
+        <div class="magic-shop" aria-hidden="true">
+          <div class="shop-glow"></div>
+          <div class="shop-wall">
+            <div class="shop-sign">DENIM LAB</div>
+            <div class="shop-roof"></div>
+            <div class="shop-window left"></div>
+            <div class="shop-window right"></div>
+            <div class="shop-door"></div>
+          </div>
+        </div>
+
+        <div class="staff-card hyunjin" aria-label="직원 현진">
+          <div class="name-tag">현진</div>
+          <div class="staff-hair"></div>
+          <div class="staff-face"></div>
+          <div class="staff-arm left"></div>
+          <div class="staff-arm right"></div>
+          <div class="staff-body"></div>
+        </div>
+
+        <div class="staff-card suji" aria-label="직원 수지">
+          <div class="name-tag">수지</div>
+          <div class="staff-hair"></div>
+          <div class="staff-face"></div>
+          <div class="staff-arm left"></div>
+          <div class="staff-arm right"></div>
+          <div class="staff-body"></div>
+        </div>
+
+        <button class="reset-button" id="resetButton" type="button">초기화</button>
+        <div class="toast" id="toast">마법 데님샵이 열렸어요!</div>
+      </section>
+
+      <section class="panels" aria-label="운영 패널">
+        <div class="quick-events">
+          <button class="event-button" id="saleButton" type="button">플래시<br>세일</button>
+          <button class="event-button" id="snsButton" type="button">SNS<br>캠페인</button>
+          <button class="event-button" id="trendButton" type="button">트렌드<br>대응</button>
+        </div>
+
+        <div class="panel-box">
+          <div class="panel-head">
+            <span>상품 입고</span>
+            <span class="trend" id="trendText">트렌드: 와이드핏</span>
+          </div>
+          <div class="products">
+            <article class="product-card">
+              <div class="product-icon"></div>
+              <strong>데님 팬츠</strong>
+              <span id="pantsStock">0개</span>
+              <button class="product-button" type="button" data-product="pants">+10 입고</button>
+            </article>
+            <article class="product-card">
+              <div class="product-icon"></div>
+              <strong>그래픽 티</strong>
+              <span id="teeStock">0개</span>
+              <button class="product-button" type="button" data-product="tee">+10 입고</button>
+            </article>
+            <article class="product-card">
+              <div class="product-icon"></div>
+              <strong>데님 재킷</strong>
+              <span id="jacketStock">0개</span>
+              <button class="product-button" type="button" data-product="jacket">+10 입고</button>
+            </article>
+          </div>
+          <div class="price-row">
+            <button class="price-button" type="button" data-price="low">저가</button>
+            <button class="price-button active" type="button" data-price="basic">기본가</button>
+            <button class="price-button" type="button" data-price="premium">프리미엄</button>
+          </div>
+        </div>
+      </section>
+
+      <nav class="bottom-tabs" aria-label="게임 메뉴">
+        <button class="tab active" type="button">상점</button>
+        <button class="tab" type="button">상품</button>
+        <button class="tab" type="button">마케팅</button>
+        <button class="tab" type="button">브랜드</button>
+      </nav>
+    </section>
+  </main>
+
+  <script>
+    const saveKey = "guess-denim-lab-fantasy-v1";
+    const products = {
+      pants: { name: "데님 팬츠", base: 15000, cost: 80000, tag: "와이드핏" },
+      tee: { name: "그래픽 티", base: 9000, cost: 45000, tag: "오버핏" },
+      jacket: { name: "데님 재킷", base: 26000, cost: 130000, tag: "크롭" }
+    };
+    const trends = ["와이드핏", "오버핏", "크롭", "슬림핏", "부츠컷"];
+    const priceModes = {
+      low: { label: "저가", mult: 0.78, chance: 0.86, fan: 1 },
+      basic: { label: "기본가", mult: 1, chance: 0.62, fan: 2 },
+      premium: { label: "프리미엄", mult: 1.32, chance: 0.42, fan: 4 }
+    };
+
+    const state = loadState();
+    let toastTimer;
+    let saleBoostUntil = 0;
+    let snsBoostUntil = 0;
+    let trendBoostUntil = 0;
+
+    const startScreen = document.querySelector("#startScreen");
+    const gameScreen = document.querySelector("#gameScreen");
+    const shopArea = document.querySelector(".shop-area");
+
+    function defaultState() {
+      return {
+        money: 120000,
+        fans: 318,
+        level: 1,
+        trendIndex: 0,
+        priceMode: "basic",
+        stock: { pants: 12, tee: 10, jacket: 6 },
+        eventCooldown: { sale: 0, sns: 0, trend: 0 }
+      };
+    }
+
+    function loadState() {
+      try {
+        return { ...defaultState(), ...JSON.parse(localStorage.getItem(saveKey) || "{}") };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(saveKey, JSON.stringify(state));
+    }
+
+    function money(value) {
+      return "₩" + Math.floor(value).toLocaleString("ko-KR");
+    }
+
+    function totalStock() {
+      return Object.values(state.stock).reduce((sum, value) => sum + value, 0);
+    }
+
+    function currentTrend() {
+      return trends[state.trendIndex % trends.length];
+    }
+
+    function stageName() {
+      if (state.level >= 8) return "스트릿 브랜드";
+      if (state.level >= 4) return "데님 전문샵";
+      return "동네 편집샵";
+    }
+
+    function showToast(message) {
+      const toast = document.querySelector("#toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 1900);
+    }
+
+    function render() {
+      document.querySelector("#moneyText").textContent = money(state.money);
+      document.querySelector("#stockText").textContent = totalStock() + "개";
+      document.querySelector("#fansText").textContent = state.fans.toLocaleString("ko-KR");
+      document.querySelector("#levelBadge").textContent = stageName() + " Lv." + state.level;
+      document.querySelector("#trendText").textContent = "트렌드: " + currentTrend();
+      document.querySelector("#pantsStock").textContent = state.stock.pants + "개";
+      document.querySelector("#teeStock").textContent = state.stock.tee + "개";
+      document.querySelector("#jacketStock").textContent = state.stock.jacket + "개";
+      document.querySelectorAll(".price-button").forEach((button) => {
+        button.classList.toggle("active", button.dataset.price === state.priceMode);
+      });
+      updateCooldownButtons();
+      saveState();
+    }
+
+    function updateCooldownButtons() {
+      const now = Date.now();
+      const map = {
+        saleButton: state.eventCooldown.sale,
+        snsButton: state.eventCooldown.sns,
+        trendButton: state.eventCooldown.trend
+      };
+      Object.entries(map).forEach(([id, until]) => {
+        const button = document.querySelector("#" + id);
+        button.disabled = now < until;
+      });
+    }
+
+    function buyStock(productKey) {
+      const product = products[productKey];
+      if (state.money < product.cost) {
+        showToast("돈이 부족해요. 조금 더 팔아볼까요?");
+        return;
+      }
+      state.money -= product.cost;
+      state.stock[productKey] += 10;
+      showToast(product.name + " 10개를 입고했어요.");
+      render();
+    }
+
+    function pickProductForSale() {
+      const keys = Object.keys(products).filter((key) => state.stock[key] > 0);
+      if (!keys.length) return null;
+      keys.sort((a, b) => {
+        const aTrend = products[a].tag === currentTrend() ? 1 : 0;
+        const bTrend = products[b].tag === currentTrend() ? 1 : 0;
+        return bTrend - aTrend || state.stock[b] - state.stock[a];
+      });
+      return Math.random() < 0.72 ? keys[0] : keys[Math.floor(Math.random() * keys.length)];
+    }
+
+    function trySell() {
+      const productKey = pickProductForSale();
+      if (!productKey) {
+        if (Math.random() < 0.24) showToast("재고가 비었어요. 상품을 입고해 주세요.");
+        return;
+      }
+
+      const now = Date.now();
+      const product = products[productKey];
+      const mode = priceModes[state.priceMode];
+      let chance = mode.chance;
+      if (product.tag === currentTrend()) chance += 0.14;
+      if (now < saleBoostUntil) chance += 0.24;
+      if (now < snsBoostUntil) chance += 0.12;
+      if (now < trendBoostUntil && product.tag === currentTrend()) chance += 0.22;
+
+      spawnCustomer(Math.random() < chance);
+
+      if (Math.random() > chance) return;
+      const saleBonus = now < saleBoostUntil ? 0.88 : 1;
+      const snsBonus = now < snsBoostUntil ? 1.18 : 1;
+      const trendBonus = product.tag === currentTrend() ? 1.15 : 1;
+      const income = product.base * mode.mult * saleBonus * snsBonus * trendBonus;
+      state.stock[productKey] -= 1;
+      state.money += income;
+      state.fans += mode.fan + (now < snsBoostUntil ? 3 : 0);
+      state.level = Math.max(1, Math.floor(state.fans / 260) + 1);
+      render();
+    }
+
+    function spawnCustomer(sold) {
+      const customer = document.createElement("div");
+      customer.className = "customer" + (sold ? " sold" : "");
+      customer.style.left = "-42px";
+      shopArea.appendChild(customer);
+      requestAnimationFrame(() => {
+        customer.style.left = sold ? "198px" : "108px";
+      });
+      setTimeout(() => {
+        customer.style.opacity = "0";
+        customer.style.left = "430px";
+      }, sold ? 820 : 620);
+      setTimeout(() => customer.remove(), 1400);
+    }
+
+    function triggerEvent(type) {
+      const now = Date.now();
+      const cooldown = 15000;
+      if (now < state.eventCooldown[type]) return;
+
+      state.eventCooldown[type] = now + cooldown;
+      if (type === "sale") {
+        saleBoostUntil = now + 7000;
+        showToast("플래시 세일! 7초 동안 손님이 몰려와요.");
+      }
+      if (type === "sns") {
+        snsBoostUntil = now + 8000;
+        showToast("SNS 캠페인 성공! 팬 증가량이 커져요.");
+      }
+      if (type === "trend") {
+        trendBoostUntil = now + 9000;
+        state.trendIndex += 1;
+        showToast("트렌드 대응! 새 유행은 " + currentTrend() + "이에요.");
+      }
+      render();
+    }
+
+    document.querySelector("#startButton").addEventListener("click", () => {
+      startScreen.classList.remove("active");
+      gameScreen.classList.add("active");
+      showToast("마법 데님샵 오픈! 상품을 팔아 브랜드를 키워요.");
+    });
+
+    document.querySelectorAll(".product-button").forEach((button) => {
+      button.addEventListener("click", () => buyStock(button.dataset.product));
+    });
+
+    document.querySelectorAll(".price-button").forEach((button) => {
+      button.addEventListener("click", () => {
+        state.priceMode = button.dataset.price;
+        showToast("가격 정책: " + priceModes[state.priceMode].label);
+        render();
+      });
+    });
+
+    document.querySelector("#saleButton").addEventListener("click", () => triggerEvent("sale"));
+    document.querySelector("#snsButton").addEventListener("click", () => triggerEvent("sns"));
+    document.querySelector("#trendButton").addEventListener("click", () => triggerEvent("trend"));
+    document.querySelector("#resetButton").addEventListener("click", () => {
+      Object.assign(state, defaultState());
+      showToast("처음 상태로 돌아왔어요.");
+      render();
+    });
+
+    document.querySelectorAll(".tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((item) => item.classList.remove("active"));
+        tab.classList.add("active");
+        showToast(tab.textContent + " 메뉴는 다음 버전에서 더 커질 예정이에요.");
+      });
+    });
+
+    render();
+    setInterval(() => {
+      trySell();
+      updateCooldownButtons();
+    }, 1450);
+    setInterval(() => {
+      state.trendIndex += 1;
+      showToast("숲의 유행이 바뀌었어요: " + currentTrend());
+      render();
+    }, 30000);
+  </script>
+</body>
+</html>
